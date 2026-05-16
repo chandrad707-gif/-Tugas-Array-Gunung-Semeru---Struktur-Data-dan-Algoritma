@@ -1,0 +1,124 @@
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        // Peta pendakian
+        String[][] map = {
+                {"P", "X", "X", "X", "X", "X", "X", "X", "X", "X", "X", "X"},
+                {".", "X", ".", ".", ".", "X", "X", "P3", "X", ".", "X", "."},
+                {".", "X", "X", "X", ".", ".", ".", ".", ".", ".", "X", "."},
+                {"TC", ".", ".", ".", ".", "X", ".", ".", "X", "X", "X", "."},
+                {".", ".", "X", ".", ".", "X", "P2", "X", "X", "X", "X", "."},
+                {"P5", ".", "X", "RK", ".", "X", ".", ".", ".", ".", ".", "P1"}
+        };
+
+        // Posisi awal P1
+        int row = 5;
+        int col = 11;
+
+        System.out.print("Masukkan tenaga awal: ");
+        int tenaga = input.nextInt();
+        input.nextLine();
+
+        System.out.print("Masukkan jalur: ");
+        String jalur = input.nextLine();
+
+        boolean gagal = false;
+
+        for (int i = 0; i < jalur.length(); i++) {
+
+            char langkah = jalur.charAt(i);
+            // ISTIRAHAT
+            if (langkah == 'r') {
+
+                String posisi = map[row][col];
+
+                if (posisi.contains("P") || posisi.equals("RK")) {
+                    tenaga += 10;
+                } else {
+                    System.out.println("Mohon maaf, istirahat hanya diperbolehkan di Pos-pos yang tersedia");
+                    gagal = true;
+                    break;
+                }
+
+                continue;
+            }
+
+            // setiap gerakan mengurangi tenaga
+            tenaga--;
+
+            int newRow = row;
+            int newCol = col;
+
+            switch (langkah) {
+                case 'L':
+                    newCol--;
+                    break;
+
+                case 'R':
+                    newCol++;
+                    break;
+
+                case 'U':
+                    newRow--;
+                    break;
+
+                case 'D':
+                    newRow++;
+                    break;
+
+                default:
+                    System.out.println("Input langkah tidak valid");
+                    gagal = true;
+                    break;
+            }
+
+            if (gagal) {
+                break;
+            }
+
+            // cek keluar map
+            if (newRow < 0 || newRow >= map.length ||
+                    newCol < 0 || newCol >= map[0].length) {
+
+                System.out.println("Keluar dari jalur pendakian");
+                gagal = true;
+                break;
+            }
+
+            // cek jurang / X
+            if (map[newRow][newCol].equals("X")) {
+                System.out.println("Jalur anda salah, anda masuk ke jurang/blank");
+                gagal = true;
+                break;
+            }
+
+            // update posisi
+            row = newRow;
+            col = newCol;
+        }
+
+        // jika gagal stop
+        if (gagal) {
+            return;
+        }
+
+        // cek apakah sampai puncak
+        if (row == 0 && col == 0) {
+
+            if (tenaga > 0) {
+                System.out.println("Selamat Pendakian anda berhasil mencapai Puncak Mahameru, sisa tenaga anda " + tenaga);
+            } else {
+                System.out.println("Jalur anda benar, tapi tenaga anda tidak akan kuat, coba jalur lain atau sempatkan istirahat terlebih dahulu");
+            }
+
+        } else {
+            System.out.println("Anda belum sampai puncak");
+        }
+
+    }
+}
